@@ -41,6 +41,7 @@ export * from "./registration/LtiPlatformConfiguration";
 export * from "./registration/LtiToolConfiguration";
 export * from "./registration/PlatformConfiguration";
 export * from "./registration/ToolConfiguration";
+export * from "./registration/CanvasApiConfiguration";
 export * from "./registration/Url";
 export * from "./user/UserId";
 export * from "./lti11/Lti11LaunchParameters";

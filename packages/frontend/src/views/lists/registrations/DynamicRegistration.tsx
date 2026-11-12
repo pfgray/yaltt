@@ -103,6 +103,8 @@ export const DynamicRegistration = () => {
   );
   const [includeToolId, setIncludeToolId] = React.useState(false);
   const [disableReinstall, setDisableReinstall] = React.useState(false);
+  const [includeApiConfiguration, setIncludeApiConfiguration] =
+    React.useState(false);
   const scopes = useScopeStore((state) => state.scopes);
   const extraScopes = useExtraScopesStore((state) =>
     state.extraScopes
@@ -226,6 +228,23 @@ export const DynamicRegistration = () => {
                                         configuration in Canvas)
                                       </span>
                                     </label>
+
+                                    <label className="label cursor-pointer justify-normal mt-3">
+                                      <input
+                                        type="checkbox"
+                                        className="checkbox"
+                                        onChange={() => {
+                                          setIncludeApiConfiguration(
+                                            !includeApiConfiguration
+                                          );
+                                        }}
+                                        checked={includeApiConfiguration}
+                                      />
+                                      <span className="label-text ml-2">
+                                        Include API Configuration
+                                        (https://canvas.instructure.com/lti/api_configuration)
+                                      </span>
+                                    </label>
                                   </>
                                 )}
                               </div>
@@ -250,6 +269,8 @@ export const DynamicRegistration = () => {
                                         ? toolId
                                         : undefined,
                                       disableReinstall: disableReinstall,
+                                      includeApiConfiguration:
+                                        includeApiConfiguration,
                                       messages: Object.entries(placements)
                                         .filter(([, p]) => p.enabled)
                                         .map(

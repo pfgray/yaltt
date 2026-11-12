@@ -398,6 +398,13 @@ const RegistrationsList = (props: SubViewProps) => {
                     Token
                   </a>
                 </li>
+                {r.type !== "lti11" && (
+                  <li>
+                    <a href={`/api/apps/${r.app_id}/registrations/${r.id}/oauth`}>
+                      API Authorization
+                    </a>
+                  </li>
+                )}
                 {r.type === "lti11" ? (
                   <li>
                     <a

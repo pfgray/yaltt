@@ -310,6 +310,7 @@ bindRegistrationEndpoint(createToolInstallation)(({ appId }, _, body) =>
         privacyLevel: "public",
         toolId: body.toolId,
         disableReinstall: body.disableReinstall,
+        includeApiConfiguration: body.includeApiConfiguration,
       });
       console.log("##Sending tool configuration:");
       console.log(JSON.stringify(toolConfiguration, null, 2));

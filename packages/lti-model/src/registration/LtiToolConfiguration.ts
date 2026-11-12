@@ -2,6 +2,7 @@ import { pipe } from "effect";
 import * as S from "@effect/schema/Schema";
 import { CustomParameters } from "../message/CustomParameters";
 import { LtiMessage } from "../message/LtiMessage";
+import { CanvasApiConfiguration } from "./CanvasApiConfiguration";
 import { LocalizedKeyOp } from "./LocalizedKey";
 import { Url } from "./Url";
 
@@ -22,6 +23,9 @@ export const LtiToolConfiguration = pipe(
     "https://canvas.instructure.com/lti/tool_id": S.optional(S.string),
     "https://canvas.instructure.com/lti/disable_reinstall": S.optional(
       S.boolean
+    ),
+    "https://canvas.instructure.com/lti/api_configuration": S.optional(
+      CanvasApiConfiguration
     ),
     "https://canvas.instructure.com/lti/privacy_level": S.optional(
       S.literal("public", "anonymous", "name_only", "email_only")

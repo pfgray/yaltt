@@ -36,6 +36,7 @@ export const mkYalttToolConfiguration =
     toolId?: string;
     disableReinstall?: boolean;
     updateComment?: string;
+    includeApiConfiguration?: boolean;
   }): ToolConfiguration => {
     const mkUrl = mkYalttUrl(config, contextualRequest);
     const mkRegUrl = (rest: string) =>
@@ -67,6 +68,19 @@ export const mkYalttToolConfiguration =
           : {}),
         "https://canvas.instructure.com/lti/disable_reinstall":
           options.disableReinstall ?? true,
+        // Canvas reads this from inside the lti-tool-configuration object and
+        // turns it into a separate API developer key. It uses the
+        // authorization_code flow, so its redirect URI is not the LTI launch URL.
+        ...(options.includeApiConfiguration
+          ? {
+              "https://canvas.instructure.com/lti/api_configuration": {
+                client_name: options.app.name,
+                redirect_uris: [mkRegUrl("/oauth/callback")],
+                scope: "url:GET|/api/v1/courses",
+                token_endpoint_auth_method: "client_secret_basic" as const,
+              },
+            }
+          : {}),
       },
       "https://canvas.instructure.com/lti/update_comment":
         options.updateComment,

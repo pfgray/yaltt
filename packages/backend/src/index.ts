@@ -19,6 +19,7 @@ import { lti11ConfigRouter } from "./routes/registrations/lti11ConfigRouter";
 import { lti11ContentItemRouter } from "./routes/registrations/lti11ContentItemRouter";
 import { lti11ContentItemSigningRouter } from "./routes/registrations/lti11ContentItemSigningRouter";
 import { registrationRouter } from "./routes/registrations/registrationsRouter";
+import { oauthRouter } from "./routes/registrations/oauthRouter";
 import {
   effRequestHandler,
   successResponse,
@@ -145,6 +146,7 @@ app.listen(port, () => {
 app.use("/api", authRouter);
 app.use(appRouter);
 app.use(registrationRouter);
+app.use("/api", oauthRouter);
 app.use(agsRouter);
 app.use("/api", launchRouter);
 app.use("/api", lti11LaunchRouter);

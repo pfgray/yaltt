@@ -107,6 +107,7 @@ export const createToolInstallation = Endpoint.post(
       customParameters: S.record(S.string, S.string),
       toolId: S.optional(S.string),
       disableReinstall: S.optional(S.boolean),
+      includeApiConfiguration: S.optional(S.boolean),
     })
   )
 );
