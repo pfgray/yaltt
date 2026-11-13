@@ -37,6 +37,7 @@ export const mkYalttToolConfiguration =
     disableReinstall?: boolean;
     updateComment?: string;
     includeApiConfiguration?: boolean;
+    agentAudience?: string;
   }): ToolConfiguration => {
     const mkUrl = mkYalttUrl(config, contextualRequest);
     const mkRegUrl = (rest: string) =>
@@ -78,6 +79,21 @@ export const mkYalttToolConfiguration =
                 redirect_uris: [mkRegUrl("/oauth/callback")],
                 scope: "url:GET|/api/v1/courses",
                 token_endpoint_auth_method: "client_secret_basic" as const,
+              },
+            }
+          : {}),
+        // The agent key is a public client. Canvas rejects jwks and any
+        // auth method other than none, so neither is sent.
+        ...(options.agentAudience
+          ? {
+              "https://canvas.instructure.com/lti/agent_configuration": {
+                client_name: `${options.app.name} Agent`,
+                redirect_uris: [mkRegUrl("/agent/callback")],
+                scope: "url:GET|/api/v1/courses url:GET|/api/v1/users/self/todo",
+                "https://canvas.instructure.com/api/oauth2-configuration": {
+                  allowed_audiences: [options.agentAudience],
+                  trusted_client_ids: ["*"],
+                },
               },
             }
           : {}),

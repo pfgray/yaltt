@@ -108,6 +108,7 @@ export const createToolInstallation = Endpoint.post(
       toolId: S.optional(S.string),
       disableReinstall: S.optional(S.boolean),
       includeApiConfiguration: S.optional(S.boolean),
+      agentAudience: S.optional(S.string),
     })
   )
 );

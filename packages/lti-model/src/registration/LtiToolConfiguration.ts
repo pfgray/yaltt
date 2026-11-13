@@ -2,7 +2,11 @@ import { pipe } from "effect";
 import * as S from "@effect/schema/Schema";
 import { CustomParameters } from "../message/CustomParameters";
 import { LtiMessage } from "../message/LtiMessage";
-import { CanvasApiConfiguration } from "./CanvasApiConfiguration";
+import {
+  CanvasAgentConfiguration,
+  CanvasAgentRegistration,
+  CanvasApiConfiguration,
+} from "./CanvasApiConfiguration";
 import { LocalizedKeyOp } from "./LocalizedKey";
 import { Url } from "./Url";
 
@@ -26,6 +30,12 @@ export const LtiToolConfiguration = pipe(
     ),
     "https://canvas.instructure.com/lti/api_configuration": S.optional(
       CanvasApiConfiguration
+    ),
+    "https://canvas.instructure.com/lti/agent_configuration": S.optional(
+      CanvasAgentConfiguration
+    ),
+    "https://canvas.instructure.com/lti/agent_registration": S.optional(
+      CanvasAgentRegistration
     ),
     "https://canvas.instructure.com/lti/privacy_level": S.optional(
       S.literal("public", "anonymous", "name_only", "email_only")

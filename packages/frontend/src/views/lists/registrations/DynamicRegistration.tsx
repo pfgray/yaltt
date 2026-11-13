@@ -105,6 +105,11 @@ export const DynamicRegistration = () => {
   const [disableReinstall, setDisableReinstall] = React.useState(false);
   const [includeApiConfiguration, setIncludeApiConfiguration] =
     React.useState(false);
+  const [includeAgentConfiguration, setIncludeAgentConfiguration] =
+    React.useState(false);
+  const [agentAudience, setAgentAudience] = React.useState(
+    "http://mcp-server.inseng.test"
+  );
   const scopes = useScopeStore((state) => state.scopes);
   const extraScopes = useExtraScopesStore((state) =>
     state.extraScopes
@@ -245,6 +250,34 @@ export const DynamicRegistration = () => {
                                         (https://canvas.instructure.com/lti/api_configuration)
                                       </span>
                                     </label>
+
+                                    <label className="label cursor-pointer justify-normal mt-3">
+                                      <input
+                                        type="checkbox"
+                                        className="checkbox"
+                                        onChange={() => {
+                                          setIncludeAgentConfiguration(
+                                            !includeAgentConfiguration
+                                          );
+                                        }}
+                                        checked={includeAgentConfiguration}
+                                      />
+                                      <span className="label-text ml-2">
+                                        Include AI Agent Configuration
+                                        (https://canvas.instructure.com/lti/agent_configuration)
+                                      </span>
+                                    </label>
+                                    {includeAgentConfiguration && (
+                                      <input
+                                        type="text"
+                                        className="input input-bordered w-full mt-2"
+                                        placeholder="Allowed audience (registered MCP server URL)"
+                                        value={agentAudience}
+                                        onChange={(e) =>
+                                          setAgentAudience(e.target.value)
+                                        }
+                                      />
+                                    )}
                                   </>
                                 )}
                               </div>
@@ -271,6 +304,11 @@ export const DynamicRegistration = () => {
                                       disableReinstall: disableReinstall,
                                       includeApiConfiguration:
                                         includeApiConfiguration,
+                                      agentAudience:
+                                        includeAgentConfiguration &&
+                                        agentAudience.trim() !== ""
+                                          ? agentAudience.trim()
+                                          : undefined,
                                       messages: Object.entries(placements)
                                         .filter(([, p]) => p.enabled)
                                         .map(

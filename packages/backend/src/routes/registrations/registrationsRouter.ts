@@ -44,6 +44,7 @@ import { exportPublicKeyJWK } from "../../crypto/KeyService";
 import { ExpressRequestService } from "../../express/RequestService";
 import { bindEndpoint } from "../../express/endpointRequestHandler";
 import { Fetch } from "../../fetch/FetchService";
+import { setAgentCredentialsForRegistrationId } from "../../model/entities/agentCredentials";
 import { getKeysWithoutPrivateKeyForRegistrationId } from "../../model/entities/keys";
 import {
   createRegistrationForAppId,
@@ -81,6 +82,23 @@ const bindRegistrationEndpoint = bindEndpoint(registrationRouter);
  * Ensuring that the app is for the current authed user,
  * and the registration is for the app.
  */
+const saveAgentRegistration = (
+  registrationId: number,
+  install: CreatedToolConfiguration
+) => {
+  const agent =
+    install["https://purl.imsglobal.org/spec/lti-tool-configuration"][
+      "https://canvas.instructure.com/lti/agent_registration"
+    ];
+  return agent
+    ? setAgentCredentialsForRegistrationId(
+        registrationId,
+        agent.client_id,
+        agent.scope
+      )
+    : Effect.unit;
+};
+
 export const registrationAndApp = (
   appId: AppId,
   registrationId: RegistrationId
@@ -311,6 +329,7 @@ bindRegistrationEndpoint(createToolInstallation)(({ appId }, _, body) =>
         toolId: body.toolId,
         disableReinstall: body.disableReinstall,
         includeApiConfiguration: body.includeApiConfiguration,
+        agentAudience: body.agentAudience,
       });
       console.log("##Sending tool configuration:");
       console.log(JSON.stringify(toolConfiguration, null, 2));
@@ -333,6 +352,9 @@ bindRegistrationEndpoint(createToolInstallation)(({ appId }, _, body) =>
         Effect.mapError((a) => a),
         Effect.tap(({ install }) =>
           setRegistrationSavedConfiguration(registration.id, install)
+        ),
+        Effect.tap(({ install }) =>
+          saveAgentRegistration(registration.id, install)
         ),
         Effect.flatMap(({ install }) =>
           setRegistrationClientIdAndClientUri({
@@ -396,6 +418,9 @@ bindRegistrationEndpoint(createNewAppInstallation)((_, __, body) =>
       schemaParse(CreatedToolConfiguration)(installRequest)
     ),
     Effect.mapError((a) => a),
+    Effect.tap(({ registration, install }) =>
+      saveAgentRegistration(registration.registration.id, install)
+    ),
     Effect.flatMap(({ registration, install }) =>
       setRegistrationClientIdAndClientUri({
         registrationId: registration.registration.id,
