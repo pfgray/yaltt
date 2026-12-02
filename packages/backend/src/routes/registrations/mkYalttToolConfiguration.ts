@@ -23,6 +23,28 @@ export const mkYalttUrl =
     return `http${ssl ? "s" : ""}://${host}${rest}`;
   };
 
+// Placeholder translations: the entered label plus a language marker, so it's
+// visible whether the platform picked the localized value.
+const labelTranslations = [
+  { locale: "fr", marker: "fra" },
+  { locale: "es", marker: "esp" },
+] as const;
+
+const withLocalizedLabels = (message: LtiMessage): LtiMessage => {
+  const label = message.label;
+  return label === undefined
+    ? message
+    : {
+        ...message,
+        ...Object.fromEntries(
+          labelTranslations.map(({ locale, marker }) => [
+            `label#${locale}`,
+            `${label} (${marker})`,
+          ])
+        ),
+      };
+};
+
 export const mkYalttToolConfiguration =
   (config: YalttConfig, contextualRequest?: ExpressRequest) =>
   (options: {
@@ -60,7 +82,7 @@ export const mkYalttToolConfiguration =
         claims: options.claims,
         custom_parameters: options.customParameters,
         domain: config.primaryHostname,
-        messages: options.messages,
+        messages: options.messages.map(withLocalizedLabels),
         target_link_uri: mkRegUrl("/launch"),
         "https://canvas.instructure.com/lti/privacy_level":
           options.privacyLevel,
