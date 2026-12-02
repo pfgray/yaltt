@@ -46,6 +46,7 @@
   "scripts": {
     "start": "nodemon -L",
     "dev": "node --loader ts-node/esm ./src/index.ts",
-    "build": "tsc"
+    "build": "tsc",
+    "test": "node --loader ts-node/esm --experimental-specifier-resolution=node --test src/**/*.test.ts"
   }
 }

@@ -405,6 +405,13 @@ const RegistrationsList = (props: SubViewProps) => {
                     </a>
                   </li>
                 )}
+                {r.type !== "lti11" && r.has_agent && (
+                  <li>
+                    <a href={`/api/apps/${r.app_id}/registrations/${r.id}/agent`}>
+                      AI Agent
+                    </a>
+                  </li>
+                )}
                 {r.type === "lti11" ? (
                   <li>
                     <a

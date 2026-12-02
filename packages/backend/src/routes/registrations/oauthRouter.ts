@@ -33,7 +33,15 @@ import {
   requireLti13Registration,
 } from "../../model/entities/registrations";
 import { registrationAndApp } from "./registrationsRouter";
-import { mkYalttUrl } from "./mkYalttToolConfiguration";
+import {
+  appRegistrationParams,
+  callbackParams,
+  canvasOauthUrl,
+  escapeHtml,
+  htmlResponse,
+  registrationUrl,
+  sessionFor as sharedSessionFor,
+} from "./oauthShared";
 
 /**
  * The authorization_code flow for the Canvas API key created from the
@@ -43,25 +51,12 @@ import { mkYalttUrl } from "./mkYalttToolConfiguration";
  */
 export const oauthRouter = express.Router();
 
-const appRegistrationParams = parseParams(
-  S.struct({
-    appId: S.compose(S.NumberFromString, AppId),
-    registrationId: S.compose(S.NumberFromString, RegistrationId),
-  })
-);
-
-const callbackParams = parseParams(
-  S.struct({
-    registrationId: S.compose(S.NumberFromString, RegistrationId),
-  })
-);
-
 type SessionWithOauthState = {
   oauthState?: Record<string, string>;
 };
 
 const sessionFor = (request: express.Request) =>
-  (request as unknown as { session: SessionWithOauthState }).session;
+  sharedSessionFor<SessionWithOauthState>(request);
 
 type OauthResponse = ReturnType<typeof successResponse>;
 
@@ -78,43 +73,8 @@ type OauthEffect = Effect.Effect<
   QueryService | FetchService
 >;
 
-const escapeHtml = (s: string) =>
-  s
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
-
-const htmlResponse = (title: string, body: string) =>
-  successResponse(
-    `<html>
-  <head><title>YALTT - ${escapeHtml(title)}</title></head>
-  <body>
-    <div class="container">
-      <h1>${escapeHtml(title)}</h1>
-      ${body}
-    </div>
-  </body>
-</html>`,
-    { "Content-Type": "text/html" },
-    true
-  );
-
-const canvasOauthUrl = (tokenEndpoint: string, endpoint: "auth" | "token") =>
-  new URL(`/login/oauth2/${endpoint}`, tokenEndpoint).toString();
-
 const callbackUrl = (registrationId: number) =>
-  pipe(
-    getConfig,
-    Effect.bindTo("config"),
-    Effect.bind("req", () => ExpressRequestService),
-    Effect.map(({ config, req }) =>
-      mkYalttUrl(
-        config,
-        req.request
-      )(`/api/registrations/${registrationId}/oauth/callback`)
-    )
-  );
+  registrationUrl(registrationId, "/oauth/callback");
 
 const oauthPagePath = (appId: number, registrationId: number) =>
   `/api/apps/${appId}/registrations/${registrationId}/oauth`;

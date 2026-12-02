@@ -47,7 +47,7 @@ export const deleteRegistrationForId = (registrationId: number) =>
 
 export const getRegistrationsForAppId = (appId: number) =>
   query(Registration)(
-    "select id, client_id, type, app_id, created, platform_configuration, claims, scopes, custom_parameters, registration_config_url, registration_client_uri, consumer_key, shared_secret from registrations where app_id = $1 order by created desc",
+    "select id, client_id, type, app_id, created, platform_configuration, claims, scopes, custom_parameters, registration_config_url, registration_client_uri, consumer_key, shared_secret, exists(select 1 from registration_agent_credentials a where a.registration_id = registrations.id) as has_agent from registrations where app_id = $1 order by created desc",
     [appId]
   );
 

@@ -27,6 +27,8 @@ const Lti13Registration = BaseRegistration.pipe(
       scopes: S.array(S.string),
       registration_config_url: S.optionFromNullable(S.string),
       registration_client_uri: S.optionFromNullable(S.string),
+      // Only set when listing an app's registrations.
+      has_agent: S.optional(S.boolean),
     })
   )
 );

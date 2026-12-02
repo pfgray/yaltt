@@ -110,6 +110,9 @@ export const DynamicRegistration = () => {
   const [agentAudience, setAgentAudience] = React.useState(
     "http://mcp-server.inseng.test"
   );
+  const [agentMcpUrl, setAgentMcpUrl] = React.useState(
+    "http://mcp-server.inseng.test/mcp"
+  );
   const scopes = useScopeStore((state) => state.scopes);
   const extraScopes = useExtraScopesStore((state) =>
     state.extraScopes
@@ -268,15 +271,26 @@ export const DynamicRegistration = () => {
                                       </span>
                                     </label>
                                     {includeAgentConfiguration && (
-                                      <input
-                                        type="text"
-                                        className="input input-bordered w-full mt-2"
-                                        placeholder="Allowed audience (registered MCP server URL)"
-                                        value={agentAudience}
-                                        onChange={(e) =>
-                                          setAgentAudience(e.target.value)
-                                        }
-                                      />
+                                      <>
+                                        <input
+                                          type="text"
+                                          className="input input-bordered w-full mt-2"
+                                          placeholder="Allowed audience (registered MCP server URL)"
+                                          value={agentAudience}
+                                          onChange={(e) =>
+                                            setAgentAudience(e.target.value)
+                                          }
+                                        />
+                                        <input
+                                          type="text"
+                                          className="input input-bordered w-full mt-2"
+                                          placeholder="MCP server URL (endpoint that accepts JSON-RPC)"
+                                          value={agentMcpUrl}
+                                          onChange={(e) =>
+                                            setAgentMcpUrl(e.target.value)
+                                          }
+                                        />
+                                      </>
                                     )}
                                   </>
                                 )}
@@ -308,6 +322,12 @@ export const DynamicRegistration = () => {
                                         includeAgentConfiguration &&
                                         agentAudience.trim() !== ""
                                           ? agentAudience.trim()
+                                          : undefined,
+                                      agentMcpUrl:
+                                        includeAgentConfiguration &&
+                                        agentAudience.trim() !== "" &&
+                                        agentMcpUrl.trim() !== ""
+                                          ? agentMcpUrl.trim()
                                           : undefined,
                                       messages: Object.entries(placements)
                                         .filter(([, p]) => p.enabled)

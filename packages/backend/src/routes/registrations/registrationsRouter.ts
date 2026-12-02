@@ -84,7 +84,9 @@ const bindRegistrationEndpoint = bindEndpoint(registrationRouter);
  */
 const saveAgentRegistration = (
   registrationId: number,
-  install: CreatedToolConfiguration
+  install: CreatedToolConfiguration,
+  audience?: string,
+  mcpUrl?: string
 ) => {
   const agent =
     install["https://purl.imsglobal.org/spec/lti-tool-configuration"][
@@ -94,7 +96,9 @@ const saveAgentRegistration = (
     ? setAgentCredentialsForRegistrationId(
         registrationId,
         agent.client_id,
-        agent.scope
+        agent.scope,
+        audience,
+        mcpUrl
       )
     : Effect.unit;
 };
@@ -354,7 +358,12 @@ bindRegistrationEndpoint(createToolInstallation)(({ appId }, _, body) =>
           setRegistrationSavedConfiguration(registration.id, install)
         ),
         Effect.tap(({ install }) =>
-          saveAgentRegistration(registration.id, install)
+          saveAgentRegistration(
+            registration.id,
+            install,
+            body.agentAudience,
+            body.agentMcpUrl
+          )
         ),
         Effect.flatMap(({ install }) =>
           setRegistrationClientIdAndClientUri({
