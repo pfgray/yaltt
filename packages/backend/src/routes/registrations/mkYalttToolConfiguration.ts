@@ -45,6 +45,39 @@ const withLocalizedLabels = (message: LtiMessage): LtiMessage => {
       };
 };
 
+const canvasExtension = (name: string) =>
+  `https://canvas.instructure.com/lti/${name}`;
+
+// Canvas extensions that only apply to one placement, keyed by the
+// placement's bare name.
+const placementSpecificExtensions: Record<string, Record<string, unknown>> = {
+  file_menu: { [canvasExtension("accept_media_types")]: "image/*,video/*" },
+  editor_button: { [canvasExtension("use_tray")]: true },
+  global_navigation: {
+    [canvasExtension("icon_svg_path_64")]: "M32 4 L60 32 L32 60 L4 32 Z",
+  },
+};
+
+const bareCanvasPlacement = (placement: string) =>
+  placement === "RichTextEditor"
+    ? "editor_button"
+    : placement.replace(canvasExtension(""), "");
+
+const withCanvasPlacementExtensions = (message: LtiMessage): LtiMessage => {
+  const placements = message.placements ?? [];
+  if (placements.length === 0) return message;
+  return {
+    ...message,
+    [canvasExtension("canvas_icon_class")]: "icon-lti",
+    ...Object.assign(
+      {},
+      ...placements.map(
+        (p) => placementSpecificExtensions[bareCanvasPlacement(p)]
+      )
+    ),
+  };
+};
+
 export const mkYalttToolConfiguration =
   (config: YalttConfig, contextualRequest?: ExpressRequest) =>
   (options: {
@@ -82,7 +115,9 @@ export const mkYalttToolConfiguration =
         claims: options.claims,
         custom_parameters: options.customParameters,
         domain: config.primaryHostname,
-        messages: options.messages.map(withLocalizedLabels),
+        messages: options.messages
+          .map(withLocalizedLabels)
+          .map(withCanvasPlacementExtensions),
         target_link_uri: mkRegUrl("/launch"),
         "https://canvas.instructure.com/lti/privacy_level":
           options.privacyLevel,
