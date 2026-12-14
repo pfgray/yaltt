@@ -431,6 +431,15 @@ const RegistrationsList = (props: SubViewProps) => {
                     Edit Registration
                   </Link>
                 </li>
+                {r.type !== "lti11" && (
+                  <li>
+                    <Link
+                      to={`/apps/${r.app_id}/registrations/${r.id}/subscriptions`}
+                    >
+                      Notice Subscriptions
+                    </Link>
+                  </li>
+                )}
 
                 {r.type !== "lti11" &&
                   pipe(

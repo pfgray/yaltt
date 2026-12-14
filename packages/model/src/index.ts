@@ -2,6 +2,7 @@ export * from "./auth/LoginMechanisms";
 export * from "./api/ags";
 export * from "./api/apps";
 export * from "./api/launch";
+export * from "./api/notices";
 export * from "./api/registrations";
 export * from "./api/users";
 export * from "./api/auth";

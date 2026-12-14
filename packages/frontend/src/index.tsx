@@ -29,6 +29,7 @@ import {
   RegistrationEditWrapper,
   RegistrationEditJsonWrapper,
 } from "./views/launch/RegistrationEdit";
+import { NoticeSubscriptionsWrapper } from "./views/notices/NoticeSubscriptions";
 
 const mkPath = (
   path: string,
@@ -65,6 +66,10 @@ const router = createBrowserRouter([
   {
     path: "/apps/:appId/registrations/:registrationId/configuration",
     element: <RegistrationEditWrapper />,
+  },
+  {
+    path: "/apps/:appId/registrations/:registrationId/subscriptions",
+    element: <NoticeSubscriptionsWrapper />,
   },
   {
     path: "/apps/:appId/registrations/:registrationId/configuration-json",

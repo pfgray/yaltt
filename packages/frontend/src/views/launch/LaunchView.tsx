@@ -14,6 +14,7 @@ import { RawLaunch } from "./RawLaunch";
 import { DeepLinkingView } from "./DeepLinkingView";
 import { Lti11ContentItemView } from "./Lti11ContentItemView";
 import { AgsView } from "./AgsView";
+import { PnsView } from "./PnsView";
 import { PostMessageForm } from "./PostMessageForm";
 import { fetchFromEndpoint } from "endpoint-ts-fetch";
 import { Link } from "react-router-dom";
@@ -53,6 +54,7 @@ export const LaunchView = () => {
               </div>
               <div className="flex flex-col gap-2">
                 <AgsView launch={launch} />
+                <PnsView launch={launch} />
                 <DeepLinkingView launch={launch} />
                 <Lti11ContentItemView launch={launch} />
                 <RawLaunch launch={launch} />

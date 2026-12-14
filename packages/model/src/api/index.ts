@@ -5,6 +5,7 @@ import * as auth from "./auth";
 import * as registrations from "./registrations";
 import * as ags from "./ags";
 import * as launch from "./launch";
+import * as notices from "./notices";
 
 /**
  * Unified API object containing all endpoint definitions.
@@ -66,6 +67,11 @@ export const YalttAPIDef = {
   },
   launch: {
     getLaunch: launch.getLaunch,
+  },
+  notices: {
+    setNoticeHandler: notices.setNoticeHandler,
+    getReceivedNotices: notices.getReceivedNotices,
+    getNoticeSubscriptions: notices.getNoticeSubscriptions,
   },
 } as const;
 
